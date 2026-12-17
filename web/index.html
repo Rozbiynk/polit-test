@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#16181a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="description" content="Адаптивный тест: вопросы подбираются по ходу ответов, четыре оси взглядов и ближайшие политические направления.">
+<title>Тест политических взглядов</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234fdc9c'/%3E%3Ccircle cx='16' cy='16' r='8.5' stroke='%23062a1b' stroke-width='2.4' fill='none'/%3E%3Cpath d='M19.5 12.5l-2.2 4.8-4.8 2.2 2.2-4.8z' fill='%23062a1b'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/Inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/captcha/captcha.css">
+</head>
+<body>
+<div class="gate" id="gate" aria-live="polite">
+  <div class="gate-box">
+    <div class="mark" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" stroke="var(--on-accent)" stroke-width="2.4" fill="none"/><path d="M19.8 12.2l-2.4 5.2-5.2 2.4 2.4-5.2z" fill="var(--on-accent)"/></svg></div>
+    </div>
+    <h1>Тест взглядов</h1>
+    <p class="sub">Адаптивный тест политических взглядов</p>
+    <div class="gbar" aria-hidden="true"><i></i></div>
+    <div class="gstatus" id="gst">Подготавливаем тест…</div>
+    <div class="gcard" id="gcard">
+      <p id="gcardText">Ещё один шаг: подтвердите, что вы не робот.</p>
+      <div id="ts"></div>
+      <button class="btn" id="gretry" hidden>Проверить ещё раз</button>
+    </div>
+    <noscript><p class="gstatus">Для теста нужен JavaScript.</p></noscript>
+  </div>
+</div>
+
+<main>
+<section id="intro" class="panel intro" hidden>
+  <h1>Адаптивный тест политических взглядов</h1>
+  <p class="muted">Вопросы подбираются по ходу теста. Сначала несколько общих утверждений, затем тест уточняет вашу позицию там, где она ещё размыта, и не тратит время на очевидное. Обычно выходит 30–44 вопроса.</p>
+  <ul class="axes">
+    <li style="--c:var(--econ)"><div><b>Экономика</b><span>Перераспределение ↔ свободный рынок</span></div></li>
+    <li style="--c:var(--auth)"><div><b>Власть</b><span>Личная свобода ↔ сильное государство и порядок</span></div></li>
+    <li style="--c:var(--cult)"><div><b>Культура</b><span>Перемены ↔ традиции и преемственность</span></div></li>
+    <li style="--c:var(--glob)"><div><b>Мир</b><span>Открытость и интеграция ↔ суверенитет</span></div></li>
+  </ul>
+  <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <span>Ответы сохраняются анонимно для общей статистики: без имени, почты и IP-адреса.</span></p>
+  <div class="row">
+    <button class="btn" id="start">Начать тест</button>
+    <button class="btn ghost" id="resume" hidden>Продолжить с места остановки</button>
+  </div>
+</section>
+
+<section id="quiz" class="panel" hidden>
+  <div class="meters" id="meters" aria-label="Насколько точно определена позиция по каждой оси"></div>
+  <div class="qmeta"><span id="counter" class="num"></span><span id="axisLabel" class="ax"></span></div>
+  <p class="statement" id="statement" aria-live="polite"></p>
+  <div class="answers" id="answers"></div>
+  <div class="qnav">
+    <button class="btn ghost small" id="back">Назад</button>
+    <div class="right">
+      <button class="btn ghost small" id="finishEarly" hidden>Показать результат сейчас</button>
+      <button class="btn ghost small" id="restart1">Заново</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="panel">
+    <h2>Ваш результат</h2>
+    <p class="muted num" id="resultMeta" style="margin:4px 0 0"></p>
+    <svg class="compass" id="compass" viewBox="0 0 320 320" role="img" aria-label="Политический компас: экономика по горизонтали, власть по вертикали"></svg>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="panel">
+    <h2>Ближайшие направления</h2>
+    <div class="matches" id="matches"></div>
+  </div>
+  <div class="panel" id="tensionBox" hidden>
+    <h2>Ответы, которые выбиваются из общей картины</h2>
+    <p class="muted" style="margin:4px 0 0;font-size:var(--fs-md)">Здесь ваш ответ расходится с тем, чего ждёт модель при вашей итоговой позиции по этой оси.</p>
+    <ul class="tensions" id="tensionList"></ul>
+  </div>
+  <p class="note">Модель упрощённая: четыре оси не описывают человека целиком, а названия идеологий — ориентиры, а не ярлыки. Полоска показывает не только оценку, но и диапазон, в котором она, скорее всего, лежит.</p>
+  <p class="sendfail" id="sendFail" hidden>Часть ответов не дошла до сервера — результат на этой странице верный, но в общую статистику он может не попасть.</p>
+  <div class="row" style="margin-top:var(--s-4)"><button class="btn" id="restart2">Пройти заново</button></div>
+</section>
+
+<section id="history" class="panel history" hidden>
+  <h2>Ваши результаты</h2>
+  <p class="muted">Хранятся только в этом браузере. Нажмите на строку, чтобы открыть результат.</p>
+  <div class="pasts" id="historyList"></div>
+  <button class="btn ghost small" id="clearHistory">Очистить историю</button>
+</section>
+</main>
+
+<script src="/captcha/captcha.js"></script>
+<script src="/model.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

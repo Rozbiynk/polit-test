@@ -1,0 +1,10 @@
+[Unit]
+Description=Political views test: ежедневная копия БД (хранится 14 дней)
+
+[Timer]
+OnCalendar=*-*-* 04:40
+Persistent=true
+Unit=polit-test-maint@backup.service
+
+[Install]
+WantedBy=timers.target

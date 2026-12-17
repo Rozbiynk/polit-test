@@ -1,0 +1,16 @@
+[Unit]
+Description=Political views test: %i (backup — копия БД, cleanup — старые незавершённые сессии)
+
+[Service]
+Type=oneshot
+User=polittest
+Group=polittest
+WorkingDirectory=/srv/polit-test
+EnvironmentFile=/srv/polit-test/.env
+ExecStart=/srv/polit-test/.venv/bin/python -m app.maint %i
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+ReadWritePaths=/srv/polit-test/data /srv/polit-test/backups

@@ -1,0 +1,31 @@
+[Unit]
+Description=Political views test API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=polittest
+Group=polittest
+WorkingDirectory=/srv/polit-test
+EnvironmentFile=/srv/polit-test/.env
+# 8090 занят Beszel hub — приложение на 8530, перед ним Caddy :8531
+ExecStart=/srv/polit-test/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8530 --workers 1 --proxy-headers --no-server-header
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/srv/polit-test/data /srv/polit-test/backups
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

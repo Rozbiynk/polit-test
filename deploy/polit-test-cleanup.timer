@@ -1,0 +1,10 @@
+[Unit]
+Description=Political views test: еженедельная очистка незавершённых сессий старше 30 дней
+
+[Timer]
+OnCalendar=Mon *-*-* 04:50
+Persistent=true
+Unit=polit-test-maint@cleanup.service
+
+[Install]
+WantedBy=timers.target
